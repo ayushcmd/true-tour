@@ -56,6 +56,12 @@ app.get('/health', async (req, res) => {
   });
 });
 
+// Always initialize template locals before any middleware that might throw
+app.use((req, res, next) => {
+  res.locals.currentUser = null;
+  next();
+});
+
 // Ensure MongoDB is connected before handling routes (essential for serverless cold starts)
 app.use(async (req, res, next) => {
   try {
@@ -91,6 +97,9 @@ app.use((req, res) => {
 app.use((err, req, res, next) => {
   console.error('Server Error:', isProduction ? err.message : err);
 
+  if (res.locals.currentUser === undefined) {
+    res.locals.currentUser = null;
+  }
   const statusCode =
     err.statusCode || (err.name === 'ValidationError' || err.name === 'CastError' ? 400 : 500);
   const message =
