@@ -1,7 +1,6 @@
 const mongoose = require('mongoose');
 
-const DEFAULT_TOUR_IMAGE =
-  'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=80';
+const DEFAULT_TOUR_IMAGE = '/images/hero-india.jpg';
 
 const tourSchema = new mongoose.Schema(
   {
