@@ -1,0 +1,61 @@
+<%- include('partials/header') %>
+
+<section class="max-w-md mx-auto px-4 sm:px-6 py-16">
+  <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+    <h1 class="text-2xl font-extrabold text-slate-900">Welcome back</h1>
+    <p class="text-sm text-slate-500 mt-1">Log in to book tours and manage your reservations.</p>
+
+    <% if (errors && errors.length > 0) { %>
+      <div class="mt-4 rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700">
+        <ul class="list-disc pl-4 space-y-0.5">
+          <% errors.forEach((err) => { %>
+            <li><%= err %></li>
+          <% }) %>
+        </ul>
+      </div>
+    <% } %>
+
+    <form action="/auth/login" method="POST" class="mt-6 space-y-4">
+      <input type="hidden" name="next" value="<%= nextUrl %>" />
+
+      <div>
+        <label for="email" class="block text-xs font-semibold text-slate-600 mb-1">Email Address</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          required
+          value="<%= formData.email || '' %>"
+          placeholder="you@example.com"
+          class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+        />
+      </div>
+
+      <div>
+        <label for="password" class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          required
+          placeholder="Enter your password"
+          class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="w-full bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold py-2.5 rounded-lg transition-colors cursor-pointer"
+      >
+        Log In
+      </button>
+    </form>
+
+    <p class="text-sm text-slate-500 text-center mt-6">
+      New to true-tour?
+      <a href="/auth/register" class="text-sky-600 font-semibold hover:underline">Create an account</a>
+    </p>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

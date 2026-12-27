@@ -16,10 +16,33 @@
         <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-sky-600 text-white text-sm">TT</span>
         <span>true-tour</span>
       </a>
-      <nav class="flex items-center gap-6 text-sm font-medium text-slate-600">
+      <nav class="flex items-center gap-4 sm:gap-6 text-sm font-medium text-slate-600">
         <a href="/" class="hover:text-sky-600 transition-colors">Tours</a>
-        <a href="/#packages" class="hover:text-sky-600 transition-colors">Packages</a>
-        <a href="/bookings" class="hover:text-sky-600 transition-colors">My Bookings</a>
+        <% if (currentUser) { %>
+          <a href="/bookings" class="hover:text-sky-600 transition-colors">My Bookings</a>
+          <span class="hidden sm:inline-flex items-center gap-1.5 text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">
+            <%= currentUser.name %>
+            <% if (currentUser.role === 'admin') { %>
+              <span class="bg-sky-600 text-white px-1.5 py-0.5 rounded-full text-[10px] uppercase">Admin</span>
+            <% } %>
+          </span>
+          <form action="/auth/logout" method="POST" class="inline">
+            <button
+              type="submit"
+              class="text-slate-600 hover:text-red-600 transition-colors cursor-pointer"
+            >
+              Logout
+            </button>
+          </form>
+        <% } else { %>
+          <a href="/auth/login" class="hover:text-sky-600 transition-colors">Log In</a>
+          <a
+            href="/auth/register"
+            class="bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-1.5 rounded-lg transition-colors"
+          >
+            Sign Up
+          </a>
+        <% } %>
       </nav>
     </div>
   </header>
