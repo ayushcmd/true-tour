@@ -16,6 +16,16 @@ const tourSchema = new mongoose.Schema(
       required: [true, 'Location is required'],
       trim: true
     },
+    state: {
+      type: String,
+      trim: true,
+      default: 'India'
+    },
+    category: {
+      type: String,
+      enum: ['Beaches', 'Mountains', 'Heritage', 'Nature', 'Spiritual'],
+      default: 'Nature'
+    },
     duration: {
       type: String,
       required: [true, 'Duration is required'],

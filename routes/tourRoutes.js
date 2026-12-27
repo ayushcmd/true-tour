@@ -4,6 +4,8 @@ const router = express.Router();
 
 const Tour = require('../models/Tour');
 
+const CATEGORIES = ['Beaches', 'Mountains', 'Heritage', 'Nature', 'Spiritual'];
+
 // Helper to escape user input before building a RegExp
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -13,19 +15,21 @@ function escapeRegex(value) {
  * GET /
  * Home / Tour Listing page.
  * Supports optional query parameters:
- *   - location: filter by destination name or tour title
+ *   - location: filter by destination name, state, or tour title
  *   - maxPrice: show tours priced at or below this amount (INR)
+ *   - category: filter by theme (Beaches, Mountains, Heritage, Nature, Spiritual)
  */
 router.get('/', async (req, res, next) => {
   try {
     const locationQuery = (req.query.location || '').trim();
     const maxPriceQuery = (req.query.maxPrice || '').trim();
+    const categoryQuery = (req.query.category || '').trim();
 
     const filter = {};
 
     if (locationQuery) {
       const regex = new RegExp(escapeRegex(locationQuery), 'i');
-      filter.$or = [{ location: regex }, { title: regex }];
+      filter.$or = [{ location: regex }, { state: regex }, { title: regex }];
     }
 
     if (maxPriceQuery) {
@@ -35,20 +39,26 @@ router.get('/', async (req, res, next) => {
       }
     }
 
+    if (categoryQuery && CATEGORIES.includes(categoryQuery)) {
+      filter.category = categoryQuery;
+    }
+
     const [filteredTours, totalCount] = await Promise.all([
       Tour.find(filter).sort({ createdAt: 1 }),
       Tour.countDocuments()
     ]);
 
     res.render('index', {
-      title: 'Explore Tour Packages',
+      title: 'Explore Incredible India',
       metaDescription:
-        'Browse curated tour packages across India, filter by destination or budget, and book securely with true-tour.',
+        'Discover curated tour packages across every Indian state — beaches, mountains, heritage, nature, and spiritual journeys with true-tour.',
       tours: filteredTours,
       totalCount,
+      categories: CATEGORIES,
       filters: {
         location: locationQuery,
-        maxPrice: maxPriceQuery
+        maxPrice: maxPriceQuery,
+        category: categoryQuery
       }
     });
   } catch (error) {
