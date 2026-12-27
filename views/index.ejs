@@ -2,27 +2,29 @@
 
 <%
   const popularDestinations = [
-    { name: 'Rajasthan', tag: 'Heritage', image: 'https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=700&q=80' },
-    { name: 'Kerala', tag: 'Backwaters', image: 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=700&q=80' },
-    { name: 'Ladakh', tag: 'High Altitude', image: 'https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?auto=format&fit=crop&w=700&q=80' },
-    { name: 'Goa', tag: 'Coast & Sun', image: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=700&q=80' },
-    { name: 'Meghalaya', tag: 'Living Bridges', image: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=700&q=80' },
-    { name: 'Uttarakhand', tag: 'Spiritual', image: 'https://images.unsplash.com/photo-1591018653367-9c01498b3320?auto=format&fit=crop&w=700&q=80' }
+    { name: 'Rajasthan', tag: 'Heritage', image: '/images/tours/jaipur-hawa-mahal.jpg' },
+    { name: 'Kerala', tag: 'Backwaters', image: '/images/tours/kerala-backwaters.jpg' },
+    { name: 'Ladakh', tag: 'High Altitude', image: '/images/tours/ladakh-pangong.jpg' },
+    { name: 'Goa', tag: 'Coast & Sun', image: '/images/tours/goa-beach.jpg' },
+    { name: 'Meghalaya', tag: 'Living Bridges', image: '/images/tours/meghalaya-living-root-bridge.jpg' },
+    { name: 'Odisha', tag: 'Sun Temple', image: '/images/tours/konark-sun-temple.jpg' }
   ];
 %>
 
 <!-- Full-Bleed Hero Section -->
 <section class="relative overflow-hidden bg-[#14281C] text-[#FAF9F6]">
   <img
-    src="https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=1800&q=80"
-    alt="Scenic view of India"
+    src="/images/hero-india.jpg"
+    alt="Lush backwaters of India"
     class="absolute inset-0 w-full h-full object-cover object-center"
+    fetchpriority="high"
+    decoding="async"
   />
   <div class="hero-overlay absolute inset-0"></div>
 
   <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28">
     <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest bg-white/15 backdrop-blur-sm border border-white/20 text-orange-200 px-3.5 py-1.5 rounded-full mb-5">
-      Curated Journeys Across Every Indian State
+      Curated Journeys Across Every Region of India
     </span>
     <h1 class="font-display text-4xl sm:text-6xl font-bold tracking-tight max-w-3xl leading-[1.08]">
       Travel deeper across the heart of India.
@@ -99,8 +101,8 @@
 <section class="bg-white border-b border-stone-200">
   <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-2 md:grid-cols-4 gap-6 text-center md:text-left">
     <div>
-      <p class="font-display text-xl font-bold text-[#14532D]">28+ States</p>
-      <p class="text-xs text-stone-500 mt-0.5">Iconic routes across India</p>
+      <p class="font-display text-xl font-bold text-[#14532D]">20 Iconic Tours</p>
+      <p class="text-xs text-stone-500 mt-0.5">Spanning every region of India</p>
     </div>
     <div>
       <p class="font-display text-xl font-bold text-[#14532D]">Zero Hidden Fees</p>
@@ -182,14 +184,16 @@
     </div>
   <% } else { %>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      <% tours.forEach((tour) => { %>
+      <% tours.forEach((tour, idx) => { %>
         <article class="group bg-white border border-stone-200/90 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 flex flex-col">
           <div class="relative aspect-[16/10] bg-stone-200 overflow-hidden">
             <img
               src="<%= tour.image %>"
               alt="<%= tour.title %> in <%= tour.location %>"
               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              loading="lazy"
+              loading="<%= idx < 3 ? 'eager' : 'lazy' %>"
+              decoding="async"
+              onerror="this.onerror=null;this.src='/images/hero-india.jpg';"
             />
             <span class="absolute top-3 left-3 text-[11px] font-semibold bg-[#FAF9F6]/95 text-[#14532D] px-2.5 py-1 rounded-full shadow-sm">
               <%= tour.category || 'India' %>
@@ -282,7 +286,7 @@
         <p class="text-orange-300 font-display text-2xl font-bold mb-2">01</p>
         <h3 class="font-semibold text-lg">All-India Coverage</h3>
         <p class="text-sm text-stone-200/90 mt-2 leading-relaxed">
-          At least one signature itinerary from every Indian state — from well-loved classics to quiet northeastern gems.
+          20 handpicked signature itineraries spanning North, South, East, West, Central, and Northeast India.
         </p>
       </div>
       <div class="bg-white/10 border border-white/10 rounded-2xl p-6">
@@ -337,7 +341,7 @@
         <span class="faq-icon text-xl text-[#C2410C] transition-transform duration-200">+</span>
       </summary>
       <p class="text-sm text-stone-600 mt-3 leading-relaxed">
-        Every single Indian state is represented along with iconic island and mountain union territories — covering beaches, mountains, heritage, nature, and spiritual escapes.
+        20 iconic destinations span North, South, East, West, Central, and Northeast India — covering beaches, mountains, heritage, nature, and spiritual escapes.
       </p>
     </details>
   </div>
