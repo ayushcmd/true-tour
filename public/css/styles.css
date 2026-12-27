@@ -1,0 +1,9 @@
+/* Custom minimal styles layered on top of Tailwind CSS CDN */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, sans-serif;
+}

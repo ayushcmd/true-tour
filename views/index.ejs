@@ -1,0 +1,153 @@
+<%- include('partials/header') %>
+
+<!-- Hero Section -->
+<section class="bg-gradient-to-br from-sky-700 via-sky-600 to-teal-500 text-white">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+    <p class="text-sky-100 text-sm font-semibold uppercase tracking-wider mb-3">
+      Discover Incredible Destinations
+    </p>
+    <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight max-w-2xl leading-tight">
+      Plan your next unforgettable journey with true-tour.
+    </h1>
+    <p class="mt-4 text-sky-50 text-base sm:text-lg max-w-xl">
+      Handcrafted tour packages across India with transparent pricing, curated itineraries, and hassle-free planning.
+    </p>
+
+    <!-- Search & Filter Form (uses GET query parameters) -->
+    <form
+      action="/"
+      method="GET"
+      class="mt-8 bg-white rounded-2xl p-3 sm:p-4 shadow-lg text-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-3"
+    >
+      <div class="sm:col-span-6">
+        <label for="location" class="block text-xs font-semibold text-slate-500 uppercase mb-1 px-1">
+          Destination or Tour
+        </label>
+        <input
+          type="text"
+          id="location"
+          name="location"
+          value="<%= filters.location %>"
+          placeholder="e.g. Goa, Jaipur, Ladakh"
+          class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+        />
+      </div>
+
+      <div class="sm:col-span-3">
+        <label for="maxPrice" class="block text-xs font-semibold text-slate-500 uppercase mb-1 px-1">
+          Max Price (INR)
+        </label>
+        <input
+          type="number"
+          id="maxPrice"
+          name="maxPrice"
+          min="0"
+          step="500"
+          value="<%= filters.maxPrice %>"
+          placeholder="e.g. 15000"
+          class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+        />
+      </div>
+
+      <div class="sm:col-span-3 flex items-end gap-2">
+        <button
+          type="submit"
+          class="flex-1 bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
+        >
+          Search
+        </button>
+        <% if (filters.location || filters.maxPrice) { %>
+          <a
+            href="/"
+            class="px-3 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+          >
+            Clear
+          </a>
+        <% } %>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- Tour Packages Grid -->
+<section id="packages" class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-8">
+    <div>
+      <h2 class="text-2xl font-bold text-slate-900">Featured Tour Packages</h2>
+      <p class="text-sm text-slate-500 mt-1">
+        Showing <strong class="text-slate-700"><%= tours.length %></strong> of <%= totalCount %> available tours
+        <% if (filters.location) { %>
+          matching "<span class="text-sky-700 font-medium"><%= filters.location %></span>"
+        <% } %>
+        <% if (filters.maxPrice) { %>
+          under <span class="text-sky-700 font-medium">&#8377;<%= Number(filters.maxPrice).toLocaleString('en-IN') %></span>
+        <% } %>
+      </p>
+    </div>
+  </div>
+
+  <% if (tours.length === 0) { %>
+    <!-- Empty State -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-12 text-center">
+      <h3 class="text-lg font-semibold text-slate-900">No tour packages found</h3>
+      <p class="text-sm text-slate-500 mt-2">
+        Try broadening your destination keyword or increasing the maximum price.
+      </p>
+      <a
+        href="/"
+        class="inline-block mt-6 bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-colors"
+      >
+        Show All Tours
+      </a>
+    </div>
+  <% } else { %>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <% tours.forEach((tour) => { %>
+        <article class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col">
+          <div class="aspect-[16/10] bg-slate-200 overflow-hidden">
+            <img
+              src="<%= tour.image %>"
+              alt="<%= tour.title %> in <%= tour.location %>"
+              class="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+              loading="lazy"
+            />
+          </div>
+
+          <div class="p-5 flex-1 flex flex-col">
+            <div class="flex items-center justify-between text-xs font-medium text-slate-500 mb-2">
+              <span class="text-sky-700 bg-sky-50 px-2.5 py-1 rounded-full"><%= tour.duration %></span>
+              <span><%= tour.seats %> seats left</span>
+            </div>
+
+            <h3 class="text-lg font-bold text-slate-900 leading-snug">
+              <%= tour.title %>
+            </h3>
+            <p class="text-sm text-slate-500 mt-1"><%= tour.location %></p>
+
+            <p class="text-sm text-slate-600 mt-3 line-clamp-2 flex-1">
+              <%= tour.description %>
+            </p>
+
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+              <div>
+                <p class="text-xs text-slate-400">Starting from</p>
+                <p class="text-lg font-extrabold text-slate-900">
+                  &#8377;<%= tour.price.toLocaleString('en-IN') %>
+                  <span class="text-xs font-normal text-slate-500">/ person</span>
+                </p>
+              </div>
+              <a
+                href="/tours/<%= tour.id %>"
+                class="bg-slate-900 hover:bg-sky-600 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
+              >
+                View Details
+              </a>
+            </div>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
+
+<%- include('partials/footer') %>
