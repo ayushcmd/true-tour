@@ -3,8 +3,8 @@
 - **Project:** Tour and Travel Booking System (`true-tour`)
 - **Internship:** IBM & NASSCOM PBEL Web Development Internship
 - **Repo:** [https://github.com/ayushcmd/true-tour](https://github.com/ayushcmd/true-tour)
-- **Current Stage:** Step 1 — Initial Setup
-- **Active Branch:** `main`
+- **Current Stage:** Step 2 — Core Tour Pages, Tailwind UI, Middleware & URL Params
+- **Active Branch:** `feat/step-2-tours-ui-ejs`
 - **Last Updated:** 2026-12-27
 
 ---
@@ -18,10 +18,10 @@
 - [x] Push `initial commit` to `main`
 
 ### Step 2: Core Tour Pages, Tailwind UI, Middleware & URL Params
-- [ ] Add custom request-logging middleware
-- [ ] Create sample tour data & modular routes/views structure
-- [ ] Build Home/Tours listing page (`GET /`) with Tailwind CSS
-- [ ] Build Tour Detail page (`GET /tours/:id`) + 404 handling
+- [x] Add custom request-logging middleware
+- [x] Create sample tour data & modular routes/views structure
+- [x] Build Home/Tours listing page (`GET /`) with Tailwind CSS
+- [x] Build Tour Detail page (`GET /tours/:id`) + 404 handling
 - [ ] Open & merge PR to `main`
 
 ### Step 3: Booking Flow & REST API (In-Memory)
@@ -62,3 +62,4 @@
 | Date | Step | Branch / PR | Summary of Changes | Verified |
 |---|---|---|---|---|
 | 2026-12-27 | Step 1 | `main` (`initial commit`) | Initialized Git repo, installed `express`, `ejs`, `dotenv`, created scaffold files (`server.js`, `.gitignore`, `.env.example`, `README.md`, `TASK_PROGRESS.md`). Verified `GET /` returns HTTP 200. | Yes |
+| 2026-12-27 | Step 2 | `feat/step-2-tours-ui-ejs` | Added request logger (`middleware/logger.js`), sample tours (`data/tours.js`), modular routes (`routes/tourRoutes.js`), static CSS (`public/css/styles.css`), Tailwind EJS views (`views/index.ejs`, `views/tour-detail.ejs`, `views/404.ejs`, `views/partials/`). Verified listing, filters, detail page, and 404 response. | Yes |
