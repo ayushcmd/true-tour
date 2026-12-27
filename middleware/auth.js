@@ -43,7 +43,7 @@ async function attachUser(req, res, next) {
   req.user = null;
 
   const token = req.cookies && req.cookies[COOKIE_NAME];
-  if (!token) return next();
+  if (!token || req.dbConnected === false) return next();
 
   try {
     const decoded = jwt.verify(token, getJwtSecret());
@@ -87,6 +87,7 @@ function adminMiddleware(req, res, next) {
   }
 
   return res.status(403).render('404', {
+    statusCode: 403,
     title: 'Access Denied',
     message: 'You do not have permission to view this page.'
   });
