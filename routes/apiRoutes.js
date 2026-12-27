@@ -1,175 +1,195 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const router = express.Router();
 
-const tours = require('../data/tours');
-const { bookings, getNextBookingId, validateBookingInput } = require('../data/bookings');
+const Tour = require('../models/Tour');
+const Booking = require('../models/Booking');
+const { validateBookingInput } = require('../data/bookings');
 
-// Helper to compute next tour ID in memory
-function getNextTourId() {
-  return tours.length > 0 ? Math.max(...tours.map((t) => t.id)) + 1 : 1;
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 /**
  * GET /api/tours
- * Returns all tour packages in JSON (supports optional ?location= and ?maxPrice=).
+ * Returns all tour packages from MongoDB (supports ?location= and ?maxPrice=).
  */
-router.get('/tours', (req, res) => {
-  const locationQuery = (req.query.location || '').trim().toLowerCase();
-  const maxPriceQuery = (req.query.maxPrice || '').trim();
+router.get('/tours', async (req, res, next) => {
+  try {
+    const locationQuery = (req.query.location || '').trim();
+    const maxPriceQuery = (req.query.maxPrice || '').trim();
 
-  let result = tours;
+    const filter = {};
 
-  if (locationQuery) {
-    result = result.filter(
-      (tour) =>
-        tour.location.toLowerCase().includes(locationQuery) ||
-        tour.title.toLowerCase().includes(locationQuery)
-    );
-  }
-
-  if (maxPriceQuery) {
-    const maxPrice = Number(maxPriceQuery);
-    if (!Number.isNaN(maxPrice) && maxPrice >= 0) {
-      result = result.filter((tour) => tour.price <= maxPrice);
+    if (locationQuery) {
+      const regex = new RegExp(escapeRegex(locationQuery), 'i');
+      filter.$or = [{ location: regex }, { title: regex }];
     }
-  }
 
-  res.status(200).json({ count: result.length, data: result });
+    if (maxPriceQuery) {
+      const maxPrice = Number(maxPriceQuery);
+      if (!Number.isNaN(maxPrice) && maxPrice >= 0) {
+        filter.price = { $lte: maxPrice };
+      }
+    }
+
+    const tours = await Tour.find(filter).sort({ createdAt: 1 });
+    res.status(200).json({ count: tours.length, data: tours });
+  } catch (error) {
+    next(error);
+  }
 });
 
 /**
  * GET /api/tours/:id
- * Returns a single tour package by ID.
+ * Returns a single tour package by MongoDB ObjectId.
  */
-router.get('/tours/:id', (req, res) => {
-  const tourId = Number(req.params.id);
-  const tour = tours.find((item) => item.id === tourId);
+router.get('/tours/:id', async (req, res, next) => {
+  try {
+    const { id } = req.params;
 
-  if (!tour) {
-    return res.status(404).json({ error: 'Tour not found.' });
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(404).json({ error: 'Tour not found.' });
+    }
+
+    const tour = await Tour.findById(id);
+    if (!tour) {
+      return res.status(404).json({ error: 'Tour not found.' });
+    }
+
+    res.status(200).json({ data: tour });
+  } catch (error) {
+    next(error);
   }
-
-  res.status(200).json({ data: tour });
 });
 
 /**
  * POST /api/tours
- * Creates a new tour package in memory.
+ * Creates a new tour package in MongoDB.
  */
-router.post('/tours', (req, res) => {
-  const { title, location, duration, price, seats, description, image } = req.body;
-  const errors = [];
+router.post('/tours', async (req, res, next) => {
+  try {
+    const { title, location, duration, price, seats, description, image } = req.body;
 
-  if (!title || String(title).trim().length < 3) {
-    errors.push('Title is required (at least 3 characters).');
-  }
-  if (!location || String(location).trim().length < 2) {
-    errors.push('Location is required.');
-  }
-  if (!duration || String(duration).trim().length < 2) {
-    errors.push('Duration is required.');
-  }
-  if (price === undefined || Number.isNaN(Number(price)) || Number(price) <= 0) {
-    errors.push('Price must be a positive number.');
-  }
-  if (seats === undefined || !Number.isInteger(Number(seats)) || Number(seats) < 1) {
-    errors.push('Seats must be a positive integer.');
-  }
-  if (!description || String(description).trim().length < 10) {
-    errors.push('Description is required (at least 10 characters).');
-  }
+    const payload = {
+      title,
+      location,
+      duration,
+      price: price !== undefined ? Number(price) : undefined,
+      seats: seats !== undefined ? Number(seats) : undefined,
+      description
+    };
 
-  if (errors.length > 0) {
-    return res.status(400).json({ error: 'Validation failed', details: errors });
+    if (image && String(image).trim()) {
+      payload.image = String(image).trim();
+    }
+
+    const newTour = await Tour.create(payload);
+    res.status(201).json({ message: 'Tour created successfully.', data: newTour });
+  } catch (error) {
+    if (error.name === 'ValidationError') {
+      const details = Object.values(error.errors).map((err) => err.message);
+      return res.status(400).json({ error: 'Validation failed', details });
+    }
+    next(error);
   }
-
-  const newTour = {
-    id: getNextTourId(),
-    title: String(title).trim(),
-    location: String(location).trim(),
-    duration: String(duration).trim(),
-    price: Number(price),
-    seats: Number(seats),
-    description: String(description).trim(),
-    image:
-      image && String(image).trim()
-        ? String(image).trim()
-        : 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=80'
-  };
-
-  tours.push(newTour);
-  res.status(201).json({ message: 'Tour created successfully.', data: newTour });
 });
 
 /**
  * GET /api/bookings
- * Returns all bookings in JSON.
+ * Returns all bookings from MongoDB with populated tour info.
  */
-router.get('/bookings', (req, res) => {
-  res.status(200).json({ count: bookings.length, data: bookings });
+router.get('/bookings', async (req, res, next) => {
+  try {
+    const bookings = await Booking.find().populate('tour').sort({ createdAt: -1 });
+    res.status(200).json({ count: bookings.length, data: bookings });
+  } catch (error) {
+    next(error);
+  }
 });
 
 /**
  * POST /api/bookings
- * Creates a new booking in memory after validation.
+ * Creates a new booking in MongoDB after validation and reserves seats atomically.
  */
-router.post('/bookings', (req, res) => {
-  const tourId = Number(req.body.tourId);
-  const tour = tours.find((item) => item.id === tourId);
+router.post('/bookings', async (req, res, next) => {
+  try {
+    const { tourId } = req.body;
 
-  if (!tour) {
-    return res.status(404).json({ error: 'Tour not found.' });
+    if (!mongoose.isValidObjectId(tourId)) {
+      return res.status(404).json({ error: 'Tour not found.' });
+    }
+
+    const tour = await Tour.findById(tourId);
+    if (!tour) {
+      return res.status(404).json({ error: 'Tour not found.' });
+    }
+
+    const errors = validateBookingInput(req.body, tour);
+    if (errors.length > 0) {
+      return res.status(400).json({ error: 'Validation failed', details: errors });
+    }
+
+    const travelersCount = Number(req.body.travelersCount);
+
+    const reservedTour = await Tour.findOneAndUpdate(
+      { _id: tour._id, seats: { $gte: travelersCount } },
+      { $inc: { seats: -travelersCount } },
+      { returnDocument: 'after' }
+    );
+
+    if (!reservedTour) {
+      return res.status(400).json({
+        error: 'Validation failed',
+        details: ['Not enough seats available for this tour.']
+      });
+    }
+
+    const newBooking = await Booking.create({
+      tour: reservedTour._id,
+      travelerName: req.body.travelerName.trim(),
+      email: req.body.email.trim(),
+      phone: req.body.phone.trim(),
+      travelDate: new Date(req.body.travelDate.trim()),
+      travelersCount,
+      totalPrice: reservedTour.price * travelersCount,
+      status: 'Confirmed'
+    });
+
+    const populated = await newBooking.populate('tour');
+    res.status(201).json({ message: 'Booking created successfully.', data: populated });
+  } catch (error) {
+    next(error);
   }
-
-  const errors = validateBookingInput(req.body, tour);
-  if (errors.length > 0) {
-    return res.status(400).json({ error: 'Validation failed', details: errors });
-  }
-
-  const travelersCount = Number(req.body.travelersCount);
-  const newBooking = {
-    id: getNextBookingId(),
-    tourId: tour.id,
-    tourTitle: tour.title,
-    tourLocation: tour.location,
-    travelerName: req.body.travelerName.trim(),
-    email: req.body.email.trim(),
-    phone: req.body.phone.trim(),
-    travelDate: req.body.travelDate.trim(),
-    travelersCount,
-    totalPrice: tour.price * travelersCount,
-    status: 'Confirmed',
-    createdAt: new Date().toISOString()
-  };
-
-  tour.seats -= travelersCount;
-  bookings.push(newBooking);
-
-  res.status(201).json({ message: 'Booking created successfully.', data: newBooking });
 });
 
 /**
  * DELETE /api/bookings/:id
- * Deletes a booking by ID and restores seats if it was Confirmed.
+ * Deletes a booking by MongoDB ObjectId and restores seats if it was Confirmed.
  */
-router.delete('/bookings/:id', (req, res) => {
-  const bookingId = Number(req.params.id);
-  const index = bookings.findIndex((item) => item.id === bookingId);
+router.delete('/bookings/:id', async (req, res, next) => {
+  try {
+    const { id } = req.params;
 
-  if (index === -1) {
-    return res.status(404).json({ error: 'Booking not found.' });
-  }
-
-  const [removed] = bookings.splice(index, 1);
-
-  if (removed.status === 'Confirmed') {
-    const tour = tours.find((item) => item.id === removed.tourId);
-    if (tour) {
-      tour.seats += removed.travelersCount;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(404).json({ error: 'Booking not found.' });
     }
-  }
 
-  res.status(200).json({ message: 'Booking deleted successfully.', data: removed });
+    const removed = await Booking.findByIdAndDelete(id);
+    if (!removed) {
+      return res.status(404).json({ error: 'Booking not found.' });
+    }
+
+    if (removed.status === 'Confirmed') {
+      await Tour.findByIdAndUpdate(removed.tour, {
+        $inc: { seats: removed.travelersCount }
+      });
+    }
+
+    res.status(200).json({ message: 'Booking deleted successfully.', data: removed });
+  } catch (error) {
+    next(error);
+  }
 });
 
 module.exports = router;

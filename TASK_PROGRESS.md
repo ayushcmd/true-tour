@@ -3,8 +3,8 @@
 - **Project:** Tour and Travel Booking System (`true-tour`)
 - **Internship:** IBM & NASSCOM PBEL Web Development Internship
 - **Repo:** [https://github.com/ayushcmd/true-tour](https://github.com/ayushcmd/true-tour)
-- **Current Stage:** Step 3 — Booking Flow & In-Memory REST API
-- **Active Branch:** `feat/step-3-bookings-rest-api`
+- **Current Stage:** MongoDB & Mongoose Integration
+- **Active Branch:** `feat/mongodb-mongoose`
 - **Last Updated:** 2026-12-27
 
 ---
@@ -28,13 +28,13 @@
 - [x] Build booking form & validation (`POST /bookings`)
 - [x] Build Bookings list & cancel flow (`GET /bookings`)
 - [x] Build JSON REST API endpoints (`/api/tours`, `/api/bookings`)
-- [ ] Open & merge PR to `main`
+- [x] Open & merge PR to `main`
 
 ### Step 4: MongoDB & Mongoose Integration
-- [ ] Configure MongoDB connection (`config/db.js`)
-- [ ] Create `Tour` and `Booking` Mongoose schemas
-- [ ] Add `seed.js` script for sample tours
-- [ ] Migrate routes & API to full MongoDB CRUD
+- [x] Configure MongoDB connection (`config/db.js`)
+- [x] Create `Tour` and `Booking` Mongoose schemas
+- [x] Add `seed.js` script for sample tours
+- [x] Migrate routes & API to full MongoDB CRUD
 - [ ] Open & merge PR to `main`
 
 ### Step 5: JWT Authentication & Role-Based Access
@@ -63,4 +63,5 @@
 |---|---|---|---|---|
 | 2026-12-27 | Step 1 | `main` (`initial commit`) | Initialized Git repo, installed `express`, `ejs`, `dotenv`, created scaffold files (`server.js`, `.gitignore`, `.env.example`, `README.md`, `TASK_PROGRESS.md`). Verified `GET /` returns HTTP 200. | Yes |
 | 2026-12-27 | Step 2 | `feat/step-2-tours-ui-ejs` (PR #1 merged) | Added request logger (`middleware/logger.js`), sample tours (`data/tours.js`), modular routes (`routes/tourRoutes.js`), static CSS (`public/css/styles.css`), Tailwind EJS views (`views/index.ejs`, `views/tour-detail.ejs`, `views/404.ejs`, `views/partials/`). Verified listing, filters, detail page, and 404 response. | Yes |
-| 2026-12-27 | Step 3 | `feat/step-3-bookings-rest-api` | Added in-memory bookings store & shared validator (`data/bookings.js`), booking routes (`routes/bookingRoutes.js`), REST API (`routes/apiRoutes.js`), booking form on `views/tour-detail.ejs`, `views/bookings.ejs`, updated `server.js` with body parsers and `views/partials/header.ejs`. Verified HTML booking/cancel flow and all `/api/*` endpoints. | Yes |
+| 2026-12-27 | Step 3 | `feat/step-3-bookings-rest-api` (PR #2 merged) | Added in-memory bookings store & shared validator (`data/bookings.js`), booking routes (`routes/bookingRoutes.js`), REST API (`routes/apiRoutes.js`), booking form on `views/tour-detail.ejs`, `views/bookings.ejs`, updated `server.js` with body parsers and `views/partials/header.ejs`. Verified HTML booking/cancel flow and all `/api/*` endpoints. | Yes |
+| 2026-12-27 | MongoDB | `feat/mongodb-mongoose` | Installed `mongoose`, added `config/db.js`, `models/Tour.js`, `models/Booking.js`, and `seed.js` (`npm run seed`). Migrated tour, booking, and REST API routes to MongoDB CRUD with atomic seat updates and `populate('tour')`. Verified against local MongoDB. | Yes |

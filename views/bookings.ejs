@@ -43,7 +43,7 @@
         <article class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="space-y-1.5">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="font-mono text-xs text-slate-400">#<%= booking.id %></span>
+              <span class="font-mono text-xs text-slate-400">#<%= String(booking._id).slice(-6).toUpperCase() %></span>
               <span
                 class="text-xs font-semibold px-2.5 py-0.5 rounded-full <%= booking.status === 'Confirmed' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600 border border-slate-200' %>"
               >
@@ -52,17 +52,21 @@
             </div>
 
             <h2 class="text-lg font-bold text-slate-900">
-              <a href="/tours/<%= booking.tourId %>" class="hover:text-sky-600 transition-colors">
-                <%= booking.tourTitle %>
-              </a>
+              <% if (booking.tour) { %>
+                <a href="/tours/<%= booking.tour._id %>" class="hover:text-sky-600 transition-colors">
+                  <%= booking.tour.title %>
+                </a>
+              <% } else { %>
+                <span>Tour no longer available</span>
+              <% } %>
             </h2>
-            <p class="text-sm text-slate-500"><%= booking.tourLocation %></p>
+            <p class="text-sm text-slate-500"><%= booking.tour ? booking.tour.location : '' %></p>
 
             <div class="pt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600">
               <span><strong>Traveler:</strong> <%= booking.travelerName %></span>
               <span><strong>Email:</strong> <%= booking.email %></span>
               <span><strong>Phone:</strong> <%= booking.phone %></span>
-              <span><strong>Date:</strong> <%= booking.travelDate %></span>
+              <span><strong>Date:</strong> <%= new Date(booking.travelDate).toISOString().split('T')[0] %></span>
               <span><strong>Guests:</strong> <%= booking.travelersCount %></span>
             </div>
           </div>
@@ -77,7 +81,7 @@
 
             <% if (booking.status === 'Confirmed') { %>
               <form
-                action="/bookings/<%= booking.id %>/cancel"
+                action="/bookings/<%= booking._id %>/cancel"
                 method="POST"
                 onsubmit="return confirm('Are you sure you want to cancel this booking?');"
               >
