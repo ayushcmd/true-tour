@@ -3,8 +3,8 @@
 - **Project:** Tour and Travel Booking System (`true-tour`)
 - **Internship:** IBM & NASSCOM PBEL Web Development Internship
 - **Repo:** [https://github.com/ayushcmd/true-tour](https://github.com/ayushcmd/true-tour)
-- **Current Stage:** JWT Authentication & Role-Based Access
-- **Active Branch:** `feat/jwt-auth-rbac`
+- **Current Stage:** Admin Dashboard & Full Tour CRUD
+- **Active Branch:** `feat/admin-dashboard`
 - **Last Updated:** 2026-12-27
 
 ---
@@ -42,12 +42,12 @@
 - [x] Implement Register, Login, Logout with JWT cookies
 - [x] Add `authMiddleware` & `adminMiddleware`
 - [x] Link bookings to authenticated users
-- [ ] Open & merge PR to `main`
+- [x] Open & merge PR to `main`
 
 ### Step 6: Admin Dashboard & Full Tour CRUD
-- [ ] Build Admin Dashboard (`GET /admin`)
-- [ ] Add Create / Edit / Delete Tour Package flows
-- [ ] Add Admin view & status toggle for all bookings
+- [x] Build Admin Dashboard (`GET /admin`)
+- [x] Add Create / Edit / Delete Tour Package flows
+- [x] Add Admin view & status toggle for all bookings
 - [ ] Open & merge PR to `main`
 
 ### Step 7: SEO, Deployment Prep & Final Docs
@@ -65,4 +65,5 @@
 | 2026-12-27 | Step 2 | `feat/step-2-tours-ui-ejs` (PR #1 merged) | Added request logger (`middleware/logger.js`), sample tours (`data/tours.js`), modular routes (`routes/tourRoutes.js`), static CSS (`public/css/styles.css`), Tailwind EJS views (`views/index.ejs`, `views/tour-detail.ejs`, `views/404.ejs`, `views/partials/`). Verified listing, filters, detail page, and 404 response. | Yes |
 | 2026-12-27 | Step 3 | `feat/step-3-bookings-rest-api` (PR #2 merged) | Added in-memory bookings store & shared validator (`data/bookings.js`), booking routes (`routes/bookingRoutes.js`), REST API (`routes/apiRoutes.js`), booking form on `views/tour-detail.ejs`, `views/bookings.ejs`, updated `server.js` with body parsers and `views/partials/header.ejs`. Verified HTML booking/cancel flow and all `/api/*` endpoints. | Yes |
 | 2026-12-27 | MongoDB | `feat/mongodb-mongoose` (PR #3 merged) | Installed `mongoose`, added `config/db.js`, `models/Tour.js`, `models/Booking.js`, and `seed.js` (`npm run seed`). Migrated tour, booking, and REST API routes to MongoDB CRUD with atomic seat updates and `populate('tour')`. Verified against local MongoDB. | Yes |
-| 2026-12-27 | Auth & RBAC | `feat/jwt-auth-rbac` | Added `User` model (`bcryptjs`), HTTP-only JWT cookie auth (`routes/authRoutes.js`, `middleware/auth.js`), `authMiddleware` & `adminMiddleware`, login/signup views, dynamic header nav, and linked bookings to authenticated users. Verified register, login, logout, RBAC, and booking ownership end-to-end. | Yes |
+| 2026-12-27 | Auth & RBAC | `feat/jwt-auth-rbac` (PR #4 merged) | Added `User` model (`bcryptjs`), HTTP-only JWT cookie auth (`routes/authRoutes.js`, `middleware/auth.js`), `authMiddleware` & `adminMiddleware`, login/signup views, dynamic header nav, and linked bookings to authenticated users. Verified register, login, logout, RBAC, and booking ownership end-to-end. | Yes |
+| 2026-12-27 | Admin Dashboard | `feat/admin-dashboard` | Added admin-only dashboard (`GET /admin`), summary KPIs, reusable tour create/edit form (`views/admin-tour-form.ejs`), tour CRUD routes (`routes/adminRoutes.js`), and booking status toggle (`Confirmed` / `Cancelled`) with atomic seat updates. | Yes |

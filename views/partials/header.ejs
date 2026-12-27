@@ -20,6 +20,9 @@
         <a href="/" class="hover:text-sky-600 transition-colors">Tours</a>
         <% if (currentUser) { %>
           <a href="/bookings" class="hover:text-sky-600 transition-colors">My Bookings</a>
+          <% if (currentUser.role === 'admin') { %>
+            <a href="/admin" class="hover:text-sky-600 transition-colors font-semibold text-sky-700">Admin</a>
+          <% } %>
           <span class="hidden sm:inline-flex items-center gap-1.5 text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">
             <%= currentUser.name %>
             <% if (currentUser.role === 'admin') { %>
