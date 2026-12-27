@@ -3,6 +3,10 @@ const mongoose = require('mongoose');
 const router = express.Router();
 
 const Tour = require('../models/Tour');
+const fallbackTours = require('../data/tours').map((tour) => ({
+  ...tour,
+  _id: String(tour.id)
+}));
 
 const CATEGORIES = ['Beaches', 'Mountains', 'Heritage', 'Nature', 'Spiritual'];
 
@@ -11,13 +15,37 @@ function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function filterFallbackTours({ locationQuery, maxPriceQuery, categoryQuery }) {
+  let result = fallbackTours;
+
+  if (locationQuery) {
+    const keyword = locationQuery.toLowerCase();
+    result = result.filter(
+      (t) =>
+        t.location.toLowerCase().includes(keyword) ||
+        (t.state || '').toLowerCase().includes(keyword) ||
+        t.title.toLowerCase().includes(keyword)
+    );
+  }
+
+  if (maxPriceQuery) {
+    const maxPrice = Number(maxPriceQuery);
+    if (!Number.isNaN(maxPrice) && maxPrice >= 0) {
+      result = result.filter((t) => t.price <= maxPrice);
+    }
+  }
+
+  if (categoryQuery && CATEGORIES.includes(categoryQuery)) {
+    result = result.filter((t) => t.category === categoryQuery);
+  }
+
+  return result;
+}
+
 /**
  * GET /
  * Home / Tour Listing page.
- * Supports optional query parameters:
- *   - location: filter by destination name, state, or tour title
- *   - maxPrice: show tours priced at or below this amount (INR)
- *   - category: filter by theme (Beaches, Mountains, Heritage, Nature, Spiritual)
+ * Uses MongoDB when connected, or gracefully falls back to data/tours.js for preview.
  */
 router.get('/', async (req, res, next) => {
   try {
@@ -25,33 +53,41 @@ router.get('/', async (req, res, next) => {
     const maxPriceQuery = (req.query.maxPrice || '').trim();
     const categoryQuery = (req.query.category || '').trim();
 
-    const filter = {};
+    let filteredTours;
+    let totalCount;
 
-    if (locationQuery) {
-      const regex = new RegExp(escapeRegex(locationQuery), 'i');
-      filter.$or = [{ location: regex }, { state: regex }, { title: regex }];
-    }
+    if (req.dbConnected !== false) {
+      const filter = {};
 
-    if (maxPriceQuery) {
-      const maxPrice = Number(maxPriceQuery);
-      if (!Number.isNaN(maxPrice) && maxPrice >= 0) {
-        filter.price = { $lte: maxPrice };
+      if (locationQuery) {
+        const regex = new RegExp(escapeRegex(locationQuery), 'i');
+        filter.$or = [{ location: regex }, { state: regex }, { title: regex }];
       }
-    }
 
-    if (categoryQuery && CATEGORIES.includes(categoryQuery)) {
-      filter.category = categoryQuery;
-    }
+      if (maxPriceQuery) {
+        const maxPrice = Number(maxPriceQuery);
+        if (!Number.isNaN(maxPrice) && maxPrice >= 0) {
+          filter.price = { $lte: maxPrice };
+        }
+      }
 
-    const [filteredTours, totalCount] = await Promise.all([
-      Tour.find(filter).sort({ createdAt: 1 }),
-      Tour.countDocuments()
-    ]);
+      if (categoryQuery && CATEGORIES.includes(categoryQuery)) {
+        filter.category = categoryQuery;
+      }
+
+      [filteredTours, totalCount] = await Promise.all([
+        Tour.find(filter).sort({ createdAt: 1 }),
+        Tour.countDocuments()
+      ]);
+    } else {
+      filteredTours = filterFallbackTours({ locationQuery, maxPriceQuery, categoryQuery });
+      totalCount = fallbackTours.length;
+    }
 
     res.render('index', {
       title: 'Explore Incredible India',
       metaDescription:
-        'Discover curated tour packages across every Indian state — beaches, mountains, heritage, nature, and spiritual journeys with true-tour.',
+        'Discover curated tour packages across every region of India — beaches, mountains, heritage, nature, and spiritual journeys with true-tour.',
       tours: filteredTours,
       totalCount,
       categories: CATEGORIES,
@@ -68,24 +104,24 @@ router.get('/', async (req, res, next) => {
 
 /**
  * GET /tours/:id
- * Tour Detail page using MongoDB ObjectId URL parameter.
- * Returns HTTP 404 if the ID is invalid or no matching tour exists.
+ * Tour Detail page. Supports MongoDB ObjectId when connected, or local tour ID in fallback mode.
  */
 router.get('/tours/:id', async (req, res, next) => {
   try {
     const { id } = req.params;
+    let tour = null;
 
-    if (!mongoose.isValidObjectId(id)) {
-      return res.status(404).render('404', {
-        title: 'Tour Not Found',
-        message: `We could not find a tour package with ID "${id}".`
-      });
+    if (req.dbConnected !== false) {
+      if (mongoose.isValidObjectId(id)) {
+        tour = await Tour.findById(id);
+      }
+    } else {
+      tour = fallbackTours.find((item) => item._id === id) || null;
     }
-
-    const tour = await Tour.findById(id);
 
     if (!tour) {
       return res.status(404).render('404', {
+        statusCode: 404,
         title: 'Tour Not Found',
         message: `We could not find a tour package with ID "${id}".`
       });

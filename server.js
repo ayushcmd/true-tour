@@ -62,14 +62,16 @@ app.use((req, res, next) => {
   next();
 });
 
-// Ensure MongoDB is connected before handling routes (essential for serverless cold starts)
+// Ensure MongoDB is connected when available; keep public pages working via fallback if offline
 app.use(async (req, res, next) => {
   try {
     await connectDB();
-    next();
+    req.dbConnected = mongoose.connection.readyState === 1;
   } catch (error) {
-    next(error);
+    req.dbConnected = false;
+    console.warn('Database unavailable, continuing in fallback mode:', error.message);
   }
+  next();
 });
 
 // Attach logged-in user (if JWT cookie is valid) to req.user & EJS locals
@@ -111,6 +113,7 @@ app.use((err, req, res, next) => {
     return res.status(statusCode).json({ error: message });
   }
   res.status(statusCode).render('404', {
+    statusCode,
     title: statusCode === 400 ? 'Invalid Request' : 'Something Went Wrong',
     message
   });

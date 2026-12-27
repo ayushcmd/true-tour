@@ -4,6 +4,10 @@ const router = express.Router();
 
 const Tour = require('../models/Tour');
 const Booking = require('../models/Booking');
+const fallbackTours = require('../data/tours').map((tour) => ({
+  ...tour,
+  _id: String(tour.id)
+}));
 const { validateBookingInput } = require('../data/bookings');
 const { authMiddleware, adminMiddleware } = require('../middleware/auth');
 
@@ -19,6 +23,26 @@ router.get('/tours', async (req, res, next) => {
   try {
     const locationQuery = (req.query.location || '').trim();
     const maxPriceQuery = (req.query.maxPrice || '').trim();
+
+    if (req.dbConnected === false) {
+      let result = fallbackTours;
+      if (locationQuery) {
+        const kw = locationQuery.toLowerCase();
+        result = result.filter(
+          (t) =>
+            t.location.toLowerCase().includes(kw) ||
+            (t.state || '').toLowerCase().includes(kw) ||
+            t.title.toLowerCase().includes(kw)
+        );
+      }
+      if (maxPriceQuery) {
+        const maxPrice = Number(maxPriceQuery);
+        if (!Number.isNaN(maxPrice) && maxPrice >= 0) {
+          result = result.filter((t) => t.price <= maxPrice);
+        }
+      }
+      return res.status(200).json({ count: result.length, data: result });
+    }
 
     const filter = {};
 
@@ -48,6 +72,14 @@ router.get('/tours', async (req, res, next) => {
 router.get('/tours/:id', async (req, res, next) => {
   try {
     const { id } = req.params;
+
+    if (req.dbConnected === false) {
+      const tour = fallbackTours.find((item) => item._id === id);
+      if (!tour) {
+        return res.status(404).json({ error: 'Tour not found.' });
+      }
+      return res.status(200).json({ data: tour });
+    }
 
     if (!mongoose.isValidObjectId(id)) {
       return res.status(404).json({ error: 'Tour not found.' });
