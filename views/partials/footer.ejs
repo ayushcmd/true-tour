@@ -1,10 +1,51 @@
   </main>
 
-  <!-- Footer -->
-  <footer class="bg-white border-t border-slate-200 mt-16">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
-      <p>&copy; <%= new Date().getFullYear() %> <strong class="text-slate-700">true-tour</strong> — Tour &amp; Travel Booking System</p>
-      <p>IBM &amp; NASSCOM PBEL Web Development Internship Project</p>
+  <!-- Editorial Footer -->
+  <footer class="bg-[#14281C] text-stone-300 mt-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div>
+        <a href="/" class="inline-flex items-center gap-2.5">
+          <svg class="h-9 w-9 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <circle cx="32" cy="32" r="30" fill="#1F3E2C" />
+            <circle cx="32" cy="32" r="26" stroke="#FAF9F6" stroke-opacity="0.22" stroke-width="1.5" />
+            <circle cx="32" cy="28" r="9" fill="#EA580C" />
+            <path d="M12 41L24 25L33 36L40 27L52 41H12Z" fill="#FAF9F6" />
+            <path d="M12 46C18 43 24 49 32 46C40 43 46 49 52 46" stroke="#FDBA74" stroke-width="2.5" stroke-linecap="round" />
+          </svg>
+          <span class="font-display text-xl font-bold text-[#FAF9F6]">true<span class="text-orange-400">-tour</span></span>
+        </a>
+        <p class="mt-3 text-sm text-stone-400 max-w-xs leading-relaxed">
+          Curated slow &amp; scenic journeys spanning every state of India — crafted for curious travelers who value authenticity.
+        </p>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-semibold uppercase tracking-widest text-stone-400 mb-3">Explore Themes</h3>
+        <ul class="space-y-2 text-sm">
+          <li><a href="/?category=Beaches#packages" class="hover:text-orange-300 transition-colors">Beaches &amp; Islands</a></li>
+          <li><a href="/?category=Mountains#packages" class="hover:text-orange-300 transition-colors">Mountains &amp; Valleys</a></li>
+          <li><a href="/?category=Heritage#packages" class="hover:text-orange-300 transition-colors">Heritage &amp; Culture</a></li>
+          <li><a href="/?category=Nature#packages" class="hover:text-orange-300 transition-colors">Nature &amp; Backwaters</a></li>
+          <li><a href="/?category=Spiritual#packages" class="hover:text-orange-300 transition-colors">Spiritual Retreats</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-semibold uppercase tracking-widest text-stone-400 mb-3">Quick Links</h3>
+        <ul class="space-y-2 text-sm">
+          <li><a href="/#packages" class="hover:text-orange-300 transition-colors">All Tour Packages</a></li>
+          <li><a href="/#destinations" class="hover:text-orange-300 transition-colors">Popular Destinations</a></li>
+          <li><a href="/#faq" class="hover:text-orange-300 transition-colors">Traveler FAQ</a></li>
+          <li><a href="/bookings" class="hover:text-orange-300 transition-colors">My Bookings</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="border-t border-white/10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-400">
+        <p>&copy; <%= new Date().getFullYear() %> <strong class="text-stone-200">true-tour</strong>. All rights reserved.</p>
+        <p>IBM &amp; NASSCOM PBEL Web Development Internship Project</p>
+      </div>
     </div>
   </footer>
 </body>

@@ -1,41 +1,75 @@
 <%- include('partials/header') %>
 
-<!-- Hero Section -->
-<section class="bg-gradient-to-br from-sky-700 via-sky-600 to-teal-500 text-white">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-    <p class="text-sky-100 text-sm font-semibold uppercase tracking-wider mb-3">
-      Discover Incredible Destinations
-    </p>
-    <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight max-w-2xl leading-tight">
-      Plan your next unforgettable journey with true-tour.
+<%
+  const popularDestinations = [
+    { name: 'Rajasthan', tag: 'Heritage', image: 'https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=700&q=80' },
+    { name: 'Kerala', tag: 'Backwaters', image: 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=700&q=80' },
+    { name: 'Ladakh', tag: 'High Altitude', image: 'https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?auto=format&fit=crop&w=700&q=80' },
+    { name: 'Goa', tag: 'Coast & Sun', image: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=700&q=80' },
+    { name: 'Meghalaya', tag: 'Living Bridges', image: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=700&q=80' },
+    { name: 'Uttarakhand', tag: 'Spiritual', image: 'https://images.unsplash.com/photo-1591018653367-9c01498b3320?auto=format&fit=crop&w=700&q=80' }
+  ];
+%>
+
+<!-- Full-Bleed Hero Section -->
+<section class="relative overflow-hidden bg-[#14281C] text-[#FAF9F6]">
+  <img
+    src="https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=1800&q=80"
+    alt="Scenic view of India"
+    class="absolute inset-0 w-full h-full object-cover object-center"
+  />
+  <div class="hero-overlay absolute inset-0"></div>
+
+  <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28">
+    <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest bg-white/15 backdrop-blur-sm border border-white/20 text-orange-200 px-3.5 py-1.5 rounded-full mb-5">
+      Curated Journeys Across Every Indian State
+    </span>
+    <h1 class="font-display text-4xl sm:text-6xl font-bold tracking-tight max-w-3xl leading-[1.08]">
+      Travel deeper across the heart of India.
     </h1>
-    <p class="mt-4 text-sky-50 text-base sm:text-lg max-w-xl">
-      Handcrafted tour packages across India with transparent pricing, curated itineraries, and hassle-free planning.
+    <p class="mt-5 text-stone-100/90 text-base sm:text-lg max-w-xl leading-relaxed">
+      From Himalayan passes and misty living root bridges to royal forts and turquoise islands — handcrafted packages with honest pricing.
     </p>
 
-    <!-- Search & Filter Form (uses GET query parameters) -->
+    <!-- Floating Search Bar -->
     <form
       action="/"
       method="GET"
-      class="mt-8 bg-white rounded-2xl p-3 sm:p-4 shadow-lg text-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-3"
+      class="mt-10 bg-[#FAF9F6] rounded-2xl p-3 sm:p-4 shadow-2xl shadow-black/25 text-stone-900 grid grid-cols-1 sm:grid-cols-12 gap-3"
     >
-      <div class="sm:col-span-6">
-        <label for="location" class="block text-xs font-semibold text-slate-500 uppercase mb-1 px-1">
-          Destination or Tour
+      <div class="sm:col-span-5">
+        <label for="location" class="block text-[11px] font-semibold text-stone-500 uppercase tracking-wider mb-1 px-1">
+          State, City or Tour
         </label>
         <input
           type="text"
           id="location"
           name="location"
           value="<%= filters.location %>"
-          placeholder="e.g. Goa, Jaipur, Ladakh"
-          class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+          placeholder="e.g. Kerala, Jaipur, Meghalaya"
+          class="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#14532D]"
         />
       </div>
 
       <div class="sm:col-span-3">
-        <label for="maxPrice" class="block text-xs font-semibold text-slate-500 uppercase mb-1 px-1">
-          Max Price (INR)
+        <label for="category" class="block text-[11px] font-semibold text-stone-500 uppercase tracking-wider mb-1 px-1">
+          Theme
+        </label>
+        <select
+          id="category"
+          name="category"
+          class="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#14532D]"
+        >
+          <option value="">All Themes</option>
+          <% categories.forEach((cat) => { %>
+            <option value="<%= cat %>" <%= filters.category === cat ? 'selected' : '' %>><%= cat %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="sm:col-span-2">
+        <label for="maxPrice" class="block text-[11px] font-semibold text-stone-500 uppercase tracking-wider mb-1 px-1">
+          Max Budget (&#8377;)
         </label>
         <input
           type="number"
@@ -45,57 +79,103 @@
           step="500"
           value="<%= filters.maxPrice %>"
           placeholder="e.g. 15000"
-          class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+          class="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#14532D]"
         />
       </div>
 
-      <div class="sm:col-span-3 flex items-end gap-2">
+      <div class="sm:col-span-2 flex items-end gap-2">
         <button
           type="submit"
-          class="flex-1 bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
+          class="w-full bg-[#C2410C] hover:bg-[#9A3412] text-white font-semibold text-sm px-4 py-2.5 rounded-xl transition-colors cursor-pointer"
         >
           Search
         </button>
-        <% if (filters.location || filters.maxPrice) { %>
-          <a
-            href="/"
-            class="px-3 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
-          >
-            Clear
-          </a>
-        <% } %>
       </div>
     </form>
   </div>
 </section>
 
-<!-- Tour Packages Grid -->
-<section id="packages" class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
-  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-8">
+<!-- Trust Strip -->
+<section class="bg-white border-b border-stone-200">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-2 md:grid-cols-4 gap-6 text-center md:text-left">
     <div>
-      <h2 class="text-2xl font-bold text-slate-900">Featured Tour Packages</h2>
-      <p class="text-sm text-slate-500 mt-1">
-        Showing <strong class="text-slate-700"><%= tours.length %></strong> of <%= totalCount %> available tours
+      <p class="font-display text-xl font-bold text-[#14532D]">28+ States</p>
+      <p class="text-xs text-stone-500 mt-0.5">Iconic routes across India</p>
+    </div>
+    <div>
+      <p class="font-display text-xl font-bold text-[#14532D]">Zero Hidden Fees</p>
+      <p class="text-xs text-stone-500 mt-0.5">Transparent per-person pricing</p>
+    </div>
+    <div>
+      <p class="font-display text-xl font-bold text-[#14532D]">Flexible Cancel</p>
+      <p class="text-xs text-stone-500 mt-0.5">Instant seat release anytime</p>
+    </div>
+    <div>
+      <p class="font-display text-xl font-bold text-[#14532D]">Verified Stays</p>
+      <p class="text-xs text-stone-500 mt-0.5">Handpicked local hosts</p>
+    </div>
+  </div>
+</section>
+
+<!-- Tour Packages Grid -->
+<section id="packages" class="max-w-6xl mx-auto px-4 sm:px-6 pt-16 pb-10">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-widest text-[#C2410C]">Curated Catalog</p>
+      <h2 class="font-display text-3xl sm:text-4xl font-bold text-stone-900 mt-1">
+        Featured Tour Packages
+      </h2>
+      <p class="text-sm text-stone-500 mt-1.5">
+        Showing <strong class="text-stone-800"><%= tours.length %></strong> of <%= totalCount %> tours
         <% if (filters.location) { %>
-          matching "<span class="text-sky-700 font-medium"><%= filters.location %></span>"
+          matching "<span class="text-[#14532D] font-medium"><%= filters.location %></span>"
+        <% } %>
+        <% if (filters.category) { %>
+          in <span class="text-[#14532D] font-medium"><%= filters.category %></span>
         <% } %>
         <% if (filters.maxPrice) { %>
-          under <span class="text-sky-700 font-medium">&#8377;<%= Number(filters.maxPrice).toLocaleString('en-IN') %></span>
+          under <span class="text-[#14532D] font-medium">&#8377;<%= Number(filters.maxPrice).toLocaleString('en-IN') %></span>
         <% } %>
       </p>
     </div>
+
+    <% if (filters.location || filters.maxPrice || filters.category) { %>
+      <a
+        href="/#packages"
+        class="inline-flex items-center self-start md:self-auto text-xs font-semibold text-stone-600 hover:text-[#C2410C] bg-stone-100 hover:bg-stone-200 px-3.5 py-2 rounded-full transition-colors"
+      >
+        Clear all filters &times;
+      </a>
+    <% } %>
+  </div>
+
+  <!-- Theme Filter Chips -->
+  <div class="flex flex-wrap gap-2 mb-8">
+    <a
+      href="/#packages"
+      class="px-4 py-1.5 rounded-full text-xs font-semibold border transition-colors <%= !filters.category ? 'bg-[#14532D] text-[#FAF9F6] border-[#14532D]' : 'bg-white text-stone-700 border-stone-200 hover:border-[#14532D]' %>"
+    >
+      All Tours
+    </a>
+    <% categories.forEach((cat) => { %>
+      <a
+        href="/?category=<%= encodeURIComponent(cat) %>#packages"
+        class="px-4 py-1.5 rounded-full text-xs font-semibold border transition-colors <%= filters.category === cat ? 'bg-[#14532D] text-[#FAF9F6] border-[#14532D]' : 'bg-white text-stone-700 border-stone-200 hover:border-[#14532D]' %>"
+      >
+        <%= cat %>
+      </a>
+    <% }) %>
   </div>
 
   <% if (tours.length === 0) { %>
-    <!-- Empty State -->
-    <div class="bg-white border border-slate-200 rounded-2xl p-12 text-center">
-      <h3 class="text-lg font-semibold text-slate-900">No tour packages found</h3>
-      <p class="text-sm text-slate-500 mt-2">
-        Try broadening your destination keyword or increasing the maximum price.
+    <div class="bg-white border border-stone-200 rounded-2xl p-12 text-center">
+      <h3 class="font-display text-xl font-bold text-stone-900">No tour packages found</h3>
+      <p class="text-sm text-stone-500 mt-2">
+        Try searching another state, picking a different theme, or increasing your budget.
       </p>
       <a
-        href="/"
-        class="inline-block mt-6 bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-colors"
+        href="/#packages"
+        class="inline-block mt-6 bg-[#14532D] hover:bg-[#0F3F22] text-[#FAF9F6] text-sm font-semibold px-6 py-2.5 rounded-full transition-colors"
       >
         Show All Tours
       </a>
@@ -103,42 +183,50 @@
   <% } else { %>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       <% tours.forEach((tour) => { %>
-        <article class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col">
-          <div class="aspect-[16/10] bg-slate-200 overflow-hidden">
+        <article class="group bg-white border border-stone-200/90 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 flex flex-col">
+          <div class="relative aspect-[16/10] bg-stone-200 overflow-hidden">
             <img
               src="<%= tour.image %>"
               alt="<%= tour.title %> in <%= tour.location %>"
-              class="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               loading="lazy"
             />
+            <span class="absolute top-3 left-3 text-[11px] font-semibold bg-[#FAF9F6]/95 text-[#14532D] px-2.5 py-1 rounded-full shadow-sm">
+              <%= tour.category || 'India' %>
+            </span>
+            <span class="absolute top-3 right-3 text-[11px] font-medium bg-stone-900/70 backdrop-blur-sm text-white px-2.5 py-1 rounded-full">
+              <%= tour.seats %> seats left
+            </span>
           </div>
 
           <div class="p-5 flex-1 flex flex-col">
-            <div class="flex items-center justify-between text-xs font-medium text-slate-500 mb-2">
-              <span class="text-sky-700 bg-sky-50 px-2.5 py-1 rounded-full"><%= tour.duration %></span>
-              <span><%= tour.seats %> seats left</span>
+            <div class="flex items-center justify-between text-xs text-stone-500 mb-1.5">
+              <span class="font-medium text-[#C2410C]"><%= tour.state || tour.location %></span>
+              <span><%= tour.duration %></span>
             </div>
 
-            <h3 class="text-lg font-bold text-slate-900 leading-snug">
+            <h3 class="font-display text-xl font-bold text-stone-900 leading-snug">
               <%= tour.title %>
             </h3>
-            <p class="text-sm text-slate-500 mt-1"><%= tour.location %></p>
+            <p class="text-xs text-stone-500 mt-1 flex items-center gap-1">
+              <span>&#x25CB;</span> <%= tour.location %>
+            </p>
 
-            <p class="text-sm text-slate-600 mt-3 line-clamp-2 flex-1">
+            <p class="text-sm text-stone-600 mt-3 line-clamp-2 flex-1 leading-relaxed">
               <%= tour.description %>
             </p>
 
-            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+            <div class="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between">
               <div>
-                <p class="text-xs text-slate-400">Starting from</p>
-                <p class="text-lg font-extrabold text-slate-900">
+                <p class="text-[11px] uppercase tracking-wide text-stone-400">From</p>
+                <p class="text-lg font-extrabold text-stone-900">
                   &#8377;<%= tour.price.toLocaleString('en-IN') %>
-                  <span class="text-xs font-normal text-slate-500">/ person</span>
+                  <span class="text-xs font-normal text-stone-500">/ person</span>
                 </p>
               </div>
               <a
                 href="/tours/<%= tour._id %>"
-                class="bg-slate-900 hover:bg-sky-600 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
+                class="bg-[#14532D] hover:bg-[#C2410C] text-[#FAF9F6] text-xs font-semibold px-4 py-2.5 rounded-full transition-colors"
               >
                 View Details
               </a>
@@ -148,6 +236,111 @@
       <% }) %>
     </div>
   <% } %>
+</section>
+
+<!-- Popular Destinations Tiles -->
+<section id="destinations" class="max-w-6xl mx-auto px-4 sm:px-6 pt-14">
+  <div class="mb-7">
+    <p class="text-xs font-semibold uppercase tracking-widest text-[#C2410C]">Iconic Regions</p>
+    <h2 class="font-display text-3xl font-bold text-stone-900 mt-1">Popular Destinations</h2>
+  </div>
+
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+    <% popularDestinations.forEach((dest) => { %>
+      <a
+        href="/?location=<%= encodeURIComponent(dest.name) %>#packages"
+        class="group relative aspect-[3/4] rounded-2xl overflow-hidden shadow-sm"
+      >
+        <img
+          src="<%= dest.image %>"
+          alt="<%= dest.name %>"
+          class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+          loading="lazy"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
+        <div class="absolute bottom-3 left-3 right-3 text-white">
+          <p class="text-[10px] uppercase tracking-wider text-orange-200 font-semibold"><%= dest.tag %></p>
+          <p class="font-display text-lg font-bold leading-tight"><%= dest.name %></p>
+        </div>
+      </a>
+    <% }) %>
+  </div>
+</section>
+
+<!-- Why Travel With Us -->
+<section class="max-w-6xl mx-auto px-4 sm:px-6 pt-16">
+  <div class="bg-[#14532D] text-[#FAF9F6] rounded-3xl p-8 sm:p-12">
+    <div class="max-w-xl mb-10">
+      <p class="text-xs font-semibold uppercase tracking-widest text-orange-300">Why true-tour</p>
+      <h2 class="font-display text-3xl sm:text-4xl font-bold mt-1">
+        Thoughtful travel, without the guesswork.
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white/10 border border-white/10 rounded-2xl p-6">
+        <p class="text-orange-300 font-display text-2xl font-bold mb-2">01</p>
+        <h3 class="font-semibold text-lg">All-India Coverage</h3>
+        <p class="text-sm text-stone-200/90 mt-2 leading-relaxed">
+          At least one signature itinerary from every Indian state — from well-loved classics to quiet northeastern gems.
+        </p>
+      </div>
+      <div class="bg-white/10 border border-white/10 rounded-2xl p-6">
+        <p class="text-orange-300 font-display text-2xl font-bold mb-2">02</p>
+        <h3 class="font-semibold text-lg">Real-Time Seat Counts</h3>
+        <p class="text-sm text-stone-200/90 mt-2 leading-relaxed">
+          Atomic booking updates ensure you never overbook, and cancelling automatically releases your seats back.
+        </p>
+      </div>
+      <div class="bg-white/10 border border-white/10 rounded-2xl p-6">
+        <p class="text-orange-300 font-display text-2xl font-bold mb-2">03</p>
+        <h3 class="font-semibold text-lg">Honest Pricing</h3>
+        <p class="text-sm text-stone-200/90 mt-2 leading-relaxed">
+          See the exact per-person cost and live total estimate right on the tour page before you reserve.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ Accordion (native HTML details, zero extra JS) -->
+<section id="faq" class="max-w-3xl mx-auto px-4 sm:px-6 pt-16">
+  <div class="text-center mb-8">
+    <p class="text-xs font-semibold uppercase tracking-widest text-[#C2410C]">Good to Know</p>
+    <h2 class="font-display text-3xl font-bold text-stone-900 mt-1">Frequently Asked Questions</h2>
+  </div>
+
+  <div class="space-y-3">
+    <details class="group bg-white border border-stone-200 rounded-2xl px-6 py-4">
+      <summary class="flex items-center justify-between cursor-pointer font-semibold text-stone-900">
+        <span>How do I book a tour package on true-tour?</span>
+        <span class="faq-icon text-xl text-[#C2410C] transition-transform duration-200">+</span>
+      </summary>
+      <p class="text-sm text-stone-600 mt-3 leading-relaxed">
+        Create a free account or log in, open any tour package to see its details, enter your travel date and guest count, and click Book Now. Your reservation appears immediately under My Bookings.
+      </p>
+    </details>
+
+    <details class="group bg-white border border-stone-200 rounded-2xl px-6 py-4">
+      <summary class="flex items-center justify-between cursor-pointer font-semibold text-stone-900">
+        <span>Can I cancel a booking after confirming it?</span>
+        <span class="faq-icon text-xl text-[#C2410C] transition-transform duration-200">+</span>
+      </summary>
+      <p class="text-sm text-stone-600 mt-3 leading-relaxed">
+        Yes. Open My Bookings from the top navigation bar and click Cancel Booking on any confirmed reservation. Seats are automatically restored for other travelers.
+      </p>
+    </details>
+
+    <details class="group bg-white border border-stone-200 rounded-2xl px-6 py-4">
+      <summary class="flex items-center justify-between cursor-pointer font-semibold text-stone-900">
+        <span>Which regions of India are covered?</span>
+        <span class="faq-icon text-xl text-[#C2410C] transition-transform duration-200">+</span>
+      </summary>
+      <p class="text-sm text-stone-600 mt-3 leading-relaxed">
+        Every single Indian state is represented along with iconic island and mountain union territories — covering beaches, mountains, heritage, nature, and spiritual escapes.
+      </p>
+    </details>
+  </div>
 </section>
 
 <%- include('partials/footer') %>
