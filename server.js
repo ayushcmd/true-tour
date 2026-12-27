@@ -11,6 +11,7 @@ const { attachUser } = require('./middleware/auth');
 const tourRoutes = require('./routes/tourRoutes');
 const authRoutes = require('./routes/authRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 const apiRoutes = require('./routes/apiRoutes');
 
 const app = express();
@@ -38,6 +39,7 @@ app.use(attachUser);
 app.use('/', tourRoutes);
 app.use('/auth', authRoutes);
 app.use('/bookings', bookingRoutes);
+app.use('/admin', adminRoutes);
 app.use('/api', apiRoutes);
 
 // Catch-all 404 handler (JSON for /api/*, EJS page otherwise)
