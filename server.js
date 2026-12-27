@@ -19,8 +19,8 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const isProduction = process.env.NODE_ENV === 'production';
 
-// Trust reverse proxy headers in production (Render / Railway) for secure cookies
-if (isProduction) {
+// Trust reverse proxy headers in production (Vercel / Render / Railway) for secure cookies
+if (isProduction || process.env.VERCEL) {
   app.set('trust proxy', 1);
 }
 
@@ -39,11 +39,15 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Custom request-logging middleware
 app.use(requestLogger);
 
-// Attach logged-in user (if JWT cookie is valid) to req.user & EJS locals
-app.use(attachUser);
-
 // Health check endpoint for uptime monitoring and hosting platforms
-app.get('/health', (req, res) => {
+app.get('/health', async (req, res) => {
+  try {
+    if (mongoose.connection.readyState !== 1 && process.env.MONGO_URI) {
+      await connectDB();
+    }
+  } catch (err) {
+    // Report degraded status below instead of crashing
+  }
   const dbReady = mongoose.connection.readyState === 1;
   res.status(dbReady ? 200 : 503).json({
     status: dbReady ? 'ok' : 'degraded',
@@ -51,6 +55,19 @@ app.get('/health', (req, res) => {
     uptime: Math.floor(process.uptime())
   });
 });
+
+// Ensure MongoDB is connected before handling routes (essential for serverless cold starts)
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Attach logged-in user (if JWT cookie is valid) to req.user & EJS locals
+app.use(attachUser);
 
 // Mount modular routes
 app.use('/', tourRoutes);
@@ -90,7 +107,7 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Connect to MongoDB, then start the Express server
+// Start HTTP server only when executed directly (not when imported by Vercel)
 async function startServer() {
   try {
     await connectDB();
@@ -103,4 +120,8 @@ async function startServer() {
   }
 }
 
-startServer();
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = app;
