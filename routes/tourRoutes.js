@@ -42,6 +42,8 @@ router.get('/', async (req, res, next) => {
 
     res.render('index', {
       title: 'Explore Tour Packages',
+      metaDescription:
+        'Browse curated tour packages across India, filter by destination or budget, and book securely with true-tour.',
       tours: filteredTours,
       totalCount,
       filters: {
@@ -81,6 +83,8 @@ router.get('/tours/:id', async (req, res, next) => {
 
     res.render('tour-detail', {
       title: tour.title,
+      metaDescription: `${tour.duration} in ${tour.location} starting at INR ${tour.price.toLocaleString('en-IN')}. ${tour.description.slice(0, 120)}`,
+      metaImage: tour.image,
       tour,
       errors: [],
       formData: {}

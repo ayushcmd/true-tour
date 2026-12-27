@@ -3,6 +3,7 @@ require('dotenv').config();
 
 const path = require('path');
 const express = require('express');
+const mongoose = require('mongoose');
 const cookieParser = require('cookie-parser');
 
 const connectDB = require('./config/db');
@@ -16,6 +17,12 @@ const apiRoutes = require('./routes/apiRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const isProduction = process.env.NODE_ENV === 'production';
+
+// Trust reverse proxy headers in production (Render / Railway) for secure cookies
+if (isProduction) {
+  app.set('trust proxy', 1);
+}
 
 // View engine setup (EJS)
 app.set('view engine', 'ejs');
@@ -35,6 +42,16 @@ app.use(requestLogger);
 // Attach logged-in user (if JWT cookie is valid) to req.user & EJS locals
 app.use(attachUser);
 
+// Health check endpoint for uptime monitoring and hosting platforms
+app.get('/health', (req, res) => {
+  const dbReady = mongoose.connection.readyState === 1;
+  res.status(dbReady ? 200 : 503).json({
+    status: dbReady ? 'ok' : 'degraded',
+    database: dbReady ? 'connected' : 'disconnected',
+    uptime: Math.floor(process.uptime())
+  });
+});
+
 // Mount modular routes
 app.use('/', tourRoutes);
 app.use('/auth', authRoutes);
@@ -53,15 +70,23 @@ app.use((req, res) => {
   });
 });
 
-// Basic error handler for unexpected server errors
+// Global error handler
 app.use((err, req, res, next) => {
-  console.error('Server Error:', err.message);
+  console.error('Server Error:', isProduction ? err.message : err);
+
+  const statusCode =
+    err.statusCode || (err.name === 'ValidationError' || err.name === 'CastError' ? 400 : 500);
+  const message =
+    statusCode === 400
+      ? 'Invalid request data. Please check your input and try again.'
+      : 'An unexpected error occurred. Please try again shortly.';
+
   if (req.originalUrl.startsWith('/api/')) {
-    return res.status(500).json({ error: 'Internal server error.' });
+    return res.status(statusCode).json({ error: message });
   }
-  res.status(500).render('404', {
-    title: 'Something Went Wrong',
-    message: 'An unexpected error occurred. Please try again shortly.'
+  res.status(statusCode).render('404', {
+    title: statusCode === 400 ? 'Invalid Request' : 'Something Went Wrong',
+    message
   });
 });
 
