@@ -3,8 +3,8 @@
 - **Project:** Tour and Travel Booking System (`true-tour`)
 - **Internship:** IBM & NASSCOM PBEL Web Development Internship
 - **Repo:** [https://github.com/ayushcmd/true-tour](https://github.com/ayushcmd/true-tour)
-- **Current Stage:** Step 2 — Core Tour Pages, Tailwind UI, Middleware & URL Params
-- **Active Branch:** `feat/step-2-tours-ui-ejs`
+- **Current Stage:** Step 3 — Booking Flow & In-Memory REST API
+- **Active Branch:** `feat/step-3-bookings-rest-api`
 - **Last Updated:** 2026-12-27
 
 ---
@@ -22,12 +22,12 @@
 - [x] Create sample tour data & modular routes/views structure
 - [x] Build Home/Tours listing page (`GET /`) with Tailwind CSS
 - [x] Build Tour Detail page (`GET /tours/:id`) + 404 handling
-- [ ] Open & merge PR to `main`
+- [x] Open & merge PR to `main`
 
 ### Step 3: Booking Flow & REST API (In-Memory)
-- [ ] Build booking form & validation (`POST /bookings`)
-- [ ] Build Bookings list & cancel flow (`GET /bookings`)
-- [ ] Build JSON REST API endpoints (`/api/tours`, `/api/bookings`)
+- [x] Build booking form & validation (`POST /bookings`)
+- [x] Build Bookings list & cancel flow (`GET /bookings`)
+- [x] Build JSON REST API endpoints (`/api/tours`, `/api/bookings`)
 - [ ] Open & merge PR to `main`
 
 ### Step 4: MongoDB & Mongoose Integration
@@ -62,4 +62,5 @@
 | Date | Step | Branch / PR | Summary of Changes | Verified |
 |---|---|---|---|---|
 | 2026-12-27 | Step 1 | `main` (`initial commit`) | Initialized Git repo, installed `express`, `ejs`, `dotenv`, created scaffold files (`server.js`, `.gitignore`, `.env.example`, `README.md`, `TASK_PROGRESS.md`). Verified `GET /` returns HTTP 200. | Yes |
-| 2026-12-27 | Step 2 | `feat/step-2-tours-ui-ejs` | Added request logger (`middleware/logger.js`), sample tours (`data/tours.js`), modular routes (`routes/tourRoutes.js`), static CSS (`public/css/styles.css`), Tailwind EJS views (`views/index.ejs`, `views/tour-detail.ejs`, `views/404.ejs`, `views/partials/`). Verified listing, filters, detail page, and 404 response. | Yes |
+| 2026-12-27 | Step 2 | `feat/step-2-tours-ui-ejs` (PR #1 merged) | Added request logger (`middleware/logger.js`), sample tours (`data/tours.js`), modular routes (`routes/tourRoutes.js`), static CSS (`public/css/styles.css`), Tailwind EJS views (`views/index.ejs`, `views/tour-detail.ejs`, `views/404.ejs`, `views/partials/`). Verified listing, filters, detail page, and 404 response. | Yes |
+| 2026-12-27 | Step 3 | `feat/step-3-bookings-rest-api` | Added in-memory bookings store & shared validator (`data/bookings.js`), booking routes (`routes/bookingRoutes.js`), REST API (`routes/apiRoutes.js`), booking form on `views/tour-detail.ejs`, `views/bookings.ejs`, updated `server.js` with body parsers and `views/partials/header.ejs`. Verified HTML booking/cancel flow and all `/api/*` endpoints. | Yes |

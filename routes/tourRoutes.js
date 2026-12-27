@@ -60,7 +60,9 @@ router.get('/tours/:id', (req, res) => {
 
   res.render('tour-detail', {
     title: tour.title,
-    tour
+    tour,
+    errors: [],
+    formData: {}
   });
 });
 
