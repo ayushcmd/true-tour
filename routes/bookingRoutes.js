@@ -5,14 +5,20 @@ const router = express.Router();
 const Tour = require('../models/Tour');
 const Booking = require('../models/Booking');
 const { validateBookingInput } = require('../data/bookings');
+const { authMiddleware } = require('../middleware/auth');
+
+// All booking pages require an authenticated user
+router.use(authMiddleware);
 
 /**
  * GET /bookings
- * Renders the "My Bookings" page showing all bookings from MongoDB (newest first).
+ * Renders the "My Bookings" page showing the logged-in user's bookings.
  */
 router.get('/', async (req, res, next) => {
   try {
-    const bookings = await Booking.find().populate('tour').sort({ createdAt: -1 });
+    const bookings = await Booking.find({ user: req.user._id })
+      .populate('tour')
+      .sort({ createdAt: -1 });
 
     let notice = null;
     if (req.query.success === '1') {
@@ -35,7 +41,7 @@ router.get('/', async (req, res, next) => {
 
 /**
  * POST /bookings
- * Handles booking form submission from the Tour Detail page.
+ * Handles booking form submission and links the booking to the logged-in user.
  */
 router.post('/', async (req, res, next) => {
   try {
@@ -86,6 +92,7 @@ router.post('/', async (req, res, next) => {
 
     await Booking.create({
       tour: reservedTour._id,
+      user: req.user._id,
       travelerName: req.body.travelerName.trim(),
       email: req.body.email.trim(),
       phone: req.body.phone.trim(),
@@ -103,7 +110,7 @@ router.post('/', async (req, res, next) => {
 
 /**
  * POST /bookings/:id/cancel
- * Cancels an existing booking and restores seats back to the tour.
+ * Cancels a booking owned by the logged-in user (or an admin) and restores seats.
  */
 router.post('/:id/cancel', async (req, res, next) => {
   try {
@@ -116,6 +123,14 @@ router.post('/:id/cancel', async (req, res, next) => {
     const booking = await Booking.findById(id);
     if (!booking) {
       return res.redirect('/bookings?error=notfound');
+    }
+
+    const isOwner = booking.user && booking.user.toString() === req.user._id.toString();
+    if (!isOwner && req.user.role !== 'admin') {
+      return res.status(403).render('404', {
+        title: 'Access Denied',
+        message: 'You can only cancel your own bookings.'
+      });
     }
 
     if (booking.status === 'Confirmed') {

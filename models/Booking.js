@@ -7,6 +7,11 @@ const bookingSchema = new mongoose.Schema(
       ref: 'Tour',
       required: [true, 'A tour reference is required']
     },
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null
+    },
     travelerName: {
       type: String,
       required: [true, 'Traveler name is required'],

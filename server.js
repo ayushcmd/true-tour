@@ -3,10 +3,13 @@ require('dotenv').config();
 
 const path = require('path');
 const express = require('express');
+const cookieParser = require('cookie-parser');
 
 const connectDB = require('./config/db');
 const requestLogger = require('./middleware/logger');
+const { attachUser } = require('./middleware/auth');
 const tourRoutes = require('./routes/tourRoutes');
+const authRoutes = require('./routes/authRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
 const apiRoutes = require('./routes/apiRoutes');
 
@@ -17,9 +20,10 @@ const PORT = process.env.PORT || 3000;
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
-// Body parsers for HTML forms (urlencoded) and JSON API requests
+// Body & cookie parsers
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+app.use(cookieParser());
 
 // Serve static files from /public (CSS, images, client JS)
 app.use(express.static(path.join(__dirname, 'public')));
@@ -27,8 +31,12 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Custom request-logging middleware
 app.use(requestLogger);
 
+// Attach logged-in user (if JWT cookie is valid) to req.user & EJS locals
+app.use(attachUser);
+
 // Mount modular routes
 app.use('/', tourRoutes);
+app.use('/auth', authRoutes);
 app.use('/bookings', bookingRoutes);
 app.use('/api', apiRoutes);
 
