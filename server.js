@@ -4,6 +4,7 @@ require('dotenv').config();
 const path = require('path');
 const express = require('express');
 
+const connectDB = require('./config/db');
 const requestLogger = require('./middleware/logger');
 const tourRoutes = require('./routes/tourRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
@@ -42,7 +43,29 @@ app.use((req, res) => {
   });
 });
 
-// Start the Express server
-app.listen(PORT, () => {
-  console.log(`true-tour server running at http://localhost:${PORT}`);
+// Basic error handler for unexpected server errors
+app.use((err, req, res, next) => {
+  console.error('Server Error:', err.message);
+  if (req.originalUrl.startsWith('/api/')) {
+    return res.status(500).json({ error: 'Internal server error.' });
+  }
+  res.status(500).render('404', {
+    title: 'Something Went Wrong',
+    message: 'An unexpected error occurred. Please try again shortly.'
+  });
 });
+
+// Connect to MongoDB, then start the Express server
+async function startServer() {
+  try {
+    await connectDB();
+    app.listen(PORT, () => {
+      console.log(`true-tour server running at http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error('Failed to start server:', error.message);
+    process.exit(1);
+  }
+}
+
+startServer();

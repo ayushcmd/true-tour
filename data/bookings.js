@@ -1,18 +1,6 @@
 /**
- * In-memory bookings store and shared validation helper for Step 3.
- * Will be migrated to MongoDB with Mongoose in Step 4.
- */
-const bookings = [];
-let nextBookingId = 1;
-
-function getNextBookingId() {
-  return nextBookingId++;
-}
-
-/**
- * Validates booking fields for both the HTML form (POST /bookings)
- * and the JSON REST API (POST /api/bookings).
- * Returns an array of readable error strings (empty array = valid).
+ * Shared booking input validator used by both the HTML form route
+ * (POST /bookings) and the JSON REST API (POST /api/bookings).
  */
 function validateBookingInput(input, tour) {
   const errors = [];
@@ -63,7 +51,5 @@ function validateBookingInput(input, tour) {
 }
 
 module.exports = {
-  bookings,
-  getNextBookingId,
   validateBookingInput
 };

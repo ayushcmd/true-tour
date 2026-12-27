@@ -73,7 +73,7 @@
 
           <% if (tour.seats > 0) { %>
             <form action="/bookings" method="POST" class="mt-5 space-y-3">
-              <input type="hidden" name="tourId" value="<%= tour.id %>" />
+              <input type="hidden" name="tourId" value="<%= tour._id %>" />
 
               <div>
                 <label for="travelerName" class="block text-xs font-semibold text-slate-600 mb-1">
