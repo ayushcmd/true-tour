@@ -1,11 +1,19 @@
 {
   "version": 2,
   "rewrites": [
-    { "source": "/(.*)", "destination": "/api/index" }
+    {
+      "source": "/(.*)",
+      "destination": {
+        "type": "service",
+        "service": "true-tour"
+      }
+    }
   ],
-  "functions": {
-    "api/index.js": {
-      "includeFiles": "{views/**,public/**,config/**,data/**,middleware/**,models/**,routes/**}"
+  "services": {
+    "true-tour": {
+      "root": ".",
+      "entrypoint": "server.js",
+      "buildCommand": "npm install"
     }
   }
 }
